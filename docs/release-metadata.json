@@ -1,0 +1,40 @@
+{
+  "title": "Mini Lakehouse Platform",
+  "description": "A bounded educational lakehouse using real Parquet files, PyArrow, DuckDB reports, immutable partition inventories and versioned snapshots with file-integrity verification. Personal learning remains pending.",
+  "technologies": [
+    "Python 3.12",
+    "PyArrow 26.0.1",
+    "Apache Parquet",
+    "DuckDB 2.0.1",
+    "SHA-256",
+    "Versioned manifests",
+    "POSIX file locks",
+    "pytest",
+    "GitHub Actions"
+  ],
+  "architecture": "An owned local warehouse stages and validates real partitioned Parquet data before publishing immutable snapshot metadata and advancing the current reference. Snapshot readers verify exact manifest inventories and execute fixed DuckDB reports over the selected historical or current state.",
+  "challenges": [
+    "Preserving earlier snapshots across append publication and interruptions without overwriting immutable data.",
+    "Binding each query to a selected, validated inventory with strict schemas, file hashes and versioned metadata.",
+    "Separating cooperating local writer guarantees from distributed transactions and production lakehouse claims."
+  ],
+  "decisions": [
+    "Use real PyArrow Parquet files and DuckDB analytical execution over strict bounded synthetic data.",
+    "Stage and validate complete inventories, publish immutable files/manifests, then atomically advance CURRENT; preserve pre-commit orphan evidence and reject its adoption or further writes.",
+    "Pin committed historical inventories and pass only validated Arrow data to fixed DuckDB reports with external access and extension loading disabled."
+  ],
+  "limitations": [
+    "Simplified local educational metadata protocol; not compatible with Apache Iceberg or Delta Lake.",
+    "Cooperating local writer model with no distributed-writer support or production ACID certification.",
+    "Uncommitted files or staging residue require manual inspection; there is no automatic orphan recovery, adoption or garbage collection.",
+    "Local hashes and ownership markers do not authenticate state against a privileged writer; logical caps are not OS memory isolation.",
+    "Offline compaction is reserved and unimplemented."
+  ],
+  "challenge": "Add offline compaction into a new snapshot while preserving logical results and the readability of previous snapshots. Reserved; unimplemented.",
+  "resume_draft": "Built a local Parquet/DuckDB lakehouse laboratory with immutable partition files, versioned snapshot manifests, file-integrity checks, staged append publication, historical queries and predefined analytics.",
+  "learningOutcomes": [
+    "Pending personal review: Parquet schemas, snapshot inventories, manifest hashes and atomic current-reference publication.",
+    "Pending personal walkthrough: trace staged append validation, interruption handling, historical reads and fixed DuckDB reports.",
+    "Pending independent practice: offline compaction preserving logical results and prior snapshot readability."
+  ]
+}

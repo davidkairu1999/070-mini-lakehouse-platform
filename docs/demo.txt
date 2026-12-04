@@ -1,0 +1,76 @@
+Project 070 actual installed native-engine demo (Darwin, Python 3.12.2)
+PyArrow 26.0.1; DuckDB 2.0.1; owned synthetic data only.
+
+$ lakehouse init --warehouse <owned-temp>
+{"format_version": 1, "initialized": true, "snapshot_id": 0}
+
+$ lakehouse query (genesis)
+{"files": [], "report": "summary", "rows": [{"orders": 0, "revenue_cents": 0, "units": 0}], "snapshot_id": 0}
+
+$ lakehouse append --batch batch-1
+{"file_count": 2, "manifest_sha256": "ca8942a50deafc1f1991c8366daa98525055b7fd9ba2296f96b4d25c6de95c2b", "row_count": 3, "snapshot_id": 1, "status": "committed"}
+
+$ lakehouse append --batch batch-2
+{"file_count": 4, "manifest_sha256": "471ede49a5e75f29a8f6dcf286aa5537b230cb7401ecca24af06be73dc277bbd", "row_count": 6, "snapshot_id": 2, "status": "committed"}
+
+$ lakehouse query --snapshot 1
+{"files": ["data/batch-1/date=2026-01-01/part-000.parquet", "data/batch-1/date=2026-01-02/part-000.parquet"], "report": "summary", "rows": [{"orders": 3, "revenue_cents": 4100, "units": 7}], "snapshot_id": 1}
+
+$ lakehouse query (latest)
+{"files": ["data/batch-1/date=2026-01-01/part-000.parquet", "data/batch-1/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-03/part-000.parquet"], "report": "summary", "rows": [{"orders": 6, "revenue_cents": 7950, "units": 13}], "snapshot_id": 2}
+
+$ lakehouse query --report daily
+{"files": ["data/batch-1/date=2026-01-01/part-000.parquet", "data/batch-1/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-03/part-000.parquet"], "report": "daily", "rows": [{"order_date": "2026-01-01", "orders": 2, "revenue_cents": 2900, "units": 6}, {"order_date": "2026-01-02", "orders": 2, "revenue_cents": 1450, "units": 3}, {"order_date": "2026-01-03", "orders": 2, "revenue_cents": 3600, "units": 4}], "snapshot_id": 2}
+
+$ lakehouse query --report category
+{"files": ["data/batch-1/date=2026-01-01/part-000.parquet", "data/batch-1/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-03/part-000.parquet"], "report": "category", "rows": [{"category": "books", "orders": 3, "revenue_cents": 7200, "units": 6}, {"category": "gift", "orders": 1, "revenue_cents": 0, "units": 1}, {"category": "office", "orders": 2, "revenue_cents": 750, "units": 6}], "snapshot_id": 2}
+
+$ lakehouse query --report top
+{"files": ["data/batch-1/date=2026-01-01/part-000.parquet", "data/batch-1/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-03/part-000.parquet"], "report": "top", "rows": [{"category": "books", "order_date": "2026-01-03", "order_id": "o5", "revenue_cents": 3600}, {"category": "books", "order_date": "2026-01-01", "order_id": "o1", "revenue_cents": 2400}, {"category": "books", "order_date": "2026-01-02", "order_id": "o3", "revenue_cents": 1200}], "snapshot_id": 2}
+
+$ lakehouse history
+{"current": 2, "snapshots": [{"batch_count": 0, "file_count": 0, "manifest_sha256": "f205ff56236e8eb937816a8bb867db385c7374a3a21df0c1af381c7bde2a14c7", "parent": null, "row_count": 0, "snapshot_id": 0}, {"batch_count": 1, "file_count": 2, "manifest_sha256": "ca8942a50deafc1f1991c8366daa98525055b7fd9ba2296f96b4d25c6de95c2b", "parent": 0, "row_count": 3, "snapshot_id": 1}, {"batch_count": 2, "file_count": 4, "manifest_sha256": "471ede49a5e75f29a8f6dcf286aa5537b230cb7401ecca24af06be73dc277bbd", "parent": 1, "row_count": 6, "snapshot_id": 2}], "unpublished": []}
+
+$ lakehouse append --batch batch-1 (exact replay)
+{"batch_snapshot": 1, "row_count": 6, "snapshot_id": 2, "status": "replay"}
+
+$ lakehouse append --batch batch-1 (conflict; exit 2)
+{"error": "conflicting batch identifier"}
+
+$ lakehouse verify (all committed files)
+{"batch_count": 2, "engines": {"duckdb": "2.0.1", "pyarrow": "26.0.1"}, "file_count": 4, "files": [{"byte_count": 2035, "date": "2026-01-01", "path": "data/batch-1/date=2026-01-01/part-000.parquet", "row_count": 2, "sha256": "cdb4cce7ab075d266da4a3a784f947b92fcab97d9d92407974fb336bddf68a8a"}, {"byte_count": 1979, "date": "2026-01-02", "path": "data/batch-1/date=2026-01-02/part-000.parquet", "row_count": 1, "sha256": "307e5e5e4acc4267f5ecee6cc4dc85611986616f3e5a134b7f429824d23cfcdb"}, {"byte_count": 1984, "date": "2026-01-02", "path": "data/batch-2/date=2026-01-02/part-000.parquet", "row_count": 1, "sha256": "5f8eec79e4cd7457341172952181cbaf8f6ec0dbdb1a5e8bcfbaf43d7a044e6c"}, {"byte_count": 2014, "date": "2026-01-03", "path": "data/batch-2/date=2026-01-03/part-000.parquet", "row_count": 2, "sha256": "0a38d58c135cb14d95e5814e0d0df6e6f3d63459c751e8753318ac9fab3c0704"}], "manifest_sha256": "471ede49a5e75f29a8f6dcf286aa5537b230cb7401ecca24af06be73dc277bbd", "row_count": 6, "snapshot_id": 2, "verified": true}
+
+$ lakehouse query (corrupted owned copy; exit 2)
+{"error": "Parquet file integrity mismatch"}
+
+$ lakehouse verify (corrupted owned copy; exit 2)
+{"error": "Parquet file integrity mismatch"}
+
+$ lakehouse query --snapshot 1 (later-file corruption excluded)
+{"files": ["data/batch-1/date=2026-01-01/part-000.parquet", "data/batch-1/date=2026-01-02/part-000.parquet"], "report": "summary", "rows": [{"orders": 3, "revenue_cents": 4100, "units": 7}], "snapshot_id": 1}
+
+$ lakehouse append --fail-at staged (exit 2)
+{"error": "injected staged failure; CURRENT is unchanged"}
+
+$ lakehouse append --fail-at before_current (exit 2)
+{"error": "injected pre-CURRENT failure; unpublished files are preserved"}
+
+$ lakehouse history (unpublished entries retained)
+{"current": 2, "snapshots": [{"batch_count": 0, "file_count": 0, "manifest_sha256": "f205ff56236e8eb937816a8bb867db385c7374a3a21df0c1af381c7bde2a14c7", "parent": null, "row_count": 0, "snapshot_id": 0}, {"batch_count": 1, "file_count": 2, "manifest_sha256": "ca8942a50deafc1f1991c8366daa98525055b7fd9ba2296f96b4d25c6de95c2b", "parent": 0, "row_count": 3, "snapshot_id": 1}, {"batch_count": 2, "file_count": 4, "manifest_sha256": "471ede49a5e75f29a8f6dcf286aa5537b230cb7401ecca24af06be73dc277bbd", "parent": 1, "row_count": 6, "snapshot_id": 2}], "unpublished": ["data/batch-3", "snapshots/000003.json"]}
+
+$ lakehouse verify (unpublished state; exit 2)
+{"error": "unpublished or unexpected warehouse entries require manual inspection"}
+
+$ lakehouse append (unpublished state blocks writers; exit 2)
+{"error": "unpublished or unexpected warehouse entries require manual inspection"}
+
+$ lakehouse query --snapshot 3 (uncommitted; exit 2)
+{"error": "snapshot is not in the committed CURRENT ancestry"}
+
+$ lakehouse query (CURRENT preserved)
+{"files": ["data/batch-1/date=2026-01-01/part-000.parquet", "data/batch-1/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-02/part-000.parquet", "data/batch-2/date=2026-01-03/part-000.parquet"], "report": "summary", "rows": [{"orders": 6, "revenue_cents": 7950, "units": 13}], "snapshot_id": 2}
+
+VERIFIED: genuine Parquet/PyArrow and DuckDB; snapshots 0/1/2; 4 immutable date-partitioned files.
+VERIFIED: historical 3 orders / 4100 cents; latest 6 orders / 7950 cents; all four reports match hand calculations.
+VERIFIED: exact replay, conflicts and corruption detected; staged failure cleaned; pre-CURRENT orphans retained/refused.
+VERIFIED: prior snapshots and source bytes/mtimes preserved; owned warehouses removed; integration.json records native evidence.

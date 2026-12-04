@@ -1,0 +1,5 @@
+[
+  {"order_id":"o1","occurred_at":"2026-01-01T10:00:00Z","category":"Books","quantity":2,"unit_cents":1200},
+  {"order_id":"o2","occurred_at":"2026-01-01T11:00:00Z","category":"Office","quantity":4,"unit_cents":125},
+  {"order_id":"o3","occurred_at":"2026-01-02T09:00:00Z","category":"Books","quantity":1,"unit_cents":1200}
+]
